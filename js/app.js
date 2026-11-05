@@ -355,8 +355,8 @@ stage.addEventListener('pointerup', endDrag);
 stage.addEventListener('pointercancel', endDrag);
 show(0); startAuto();
 
-/* ---------------- formulário / WhatsApp ---------------- */
-$('#form').addEventListener('submit', e => {
+/* ---------------- formulário / WhatsApp / CRM ---------------- */
+$('#form').addEventListener('submit', async e => {
   e.preventDefault();
   const n = $('#n').value.trim(), em = $('#e').value.trim(), m = $('#m').value.trim();
   const box = $('#msg');
@@ -369,9 +369,32 @@ $('#form').addEventListener('submit', e => {
     box.textContent = 'Informe um e-mail válido.';
     return;
   }
-  box.textContent = 'Abrindo WhatsApp…';
-  open('https://wa.me/5511989426415?text=' +
-    encodeURIComponent('Olá! Sou ' + n + ' (' + em + '). Projeto: ' + m), '_blank', 'noopener');
+  box.textContent = 'Enviando…';
+  
+  // Enviar para Formspree (CRM/lead capture)
+  try {
+    const form = $('#form');
+    const formData = new FormData(form);
+    const response = await fetch('https://formspree.io/yrqbzggg', {
+      method: 'POST',
+      body: formData,
+      headers: { 'Accept': 'application/json' }
+    });
+    if (response.ok) {
+      // Sucesso no CRM - abrir WhatsApp
+      box.textContent = 'Cadastro salvo! Abrindo WhatsApp…';
+      open('https://wa.me/5511989426415?text=' +
+        encodeURIComponent('Olá! Sou ' + n + ' (' + em + '). Projeto: ' + m), '_blank', 'noopener');
+    } else {
+      box.textContent = 'Erro no cadastro. Abrindo WhatsApp de qualquer forma…';
+      open('https://wa.me/5511989426415?text=' +
+        encodeURIComponent('Olá! Sou ' + n + ' (' + em + '). Projeto: ' + m), '_blank', 'noopener');
+    }
+  } catch (err) {
+    box.textContent = 'Erro de conexão. Abrindo WhatsApp…';
+    open('https://wa.me/5511989426415?text=' +
+      encodeURIComponent('Olá! Sou ' + n + ' (' + em + '). Projeto: ' + m), '_blank', 'noopener');
+  }
 });
 
 /* =========================================================
