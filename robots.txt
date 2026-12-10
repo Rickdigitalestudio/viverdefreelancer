@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rickdigitalestudio.github.io/viverdefreelancer/sitemap.xml
